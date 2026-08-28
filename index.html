@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>森林快手｜形色急轉彎・反應力搶物遊戲</title>
+<meta name="description" content="翻開線索卡，眼明手快抓對正確的森林朋友！反應力搶物遊戲，網頁出題＋紙本牌卡都能玩。">
+<style>
+:root{
+  --paper:#FFF6EC; --card:#FFFFFF; --ink:#4A3324; --muted:#93796A;
+  --accent:#C1502E; --accent-d:#A3402A; --gold:#E8A33D; --line:#EEDDCB;
+  --squirrel:#E8792E; --owl:#7C4FA0; --snail:#D9A82A; --ladybug:#D85D91; --mushroom:#2E9C86;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.app{max-width:1000px;margin:0 auto;padding:14px 14px 30px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brand h1{margin:0;font-size:1.3rem}
+.brand h1 span{display:inline-block;background:var(--ink);color:#fff;padding:2px 10px;border-radius:6px;margin-right:6px;font-size:.85rem;vertical-align:middle}
+.brand p{margin:3px 0 0;font-size:.82rem;color:var(--muted)}
+.tabs{display:flex;background:#F1E1D2;border-radius:999px;padding:4px}
+.tabs button{padding:8px 14px;border-radius:999px;font-weight:700;font-size:.9rem;background:transparent;color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.icon-btn{background:#F1E1D2;color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.88rem}
+
+.legend{display:none;flex-wrap:wrap;gap:8px;background:var(--card);border-radius:14px;padding:10px;margin-bottom:12px;box-shadow:0 2px 8px #4a332414}
+.legend.show{display:flex}
+.legend .item{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;background:#F8F1E8;padding:5px 10px;border-radius:10px}
+.legend .swatch{width:20px;height:20px;border-radius:6px;flex:none}
+
+.card-area{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 6px 20px #4a332418;text-align:center;margin-bottom:14px}
+.clue-card{display:flex;justify-content:center;gap:18px;margin:10px auto 6px;min-height:150px;align-items:center}
+.clue{display:flex;flex-direction:column;align-items:center;gap:6px}
+.clue svg{width:88px;height:88px;filter:drop-shadow(0 3px 3px #0002)}.clue .cname{font-size:.78rem;color:var(--muted);font-weight:700}
+.clue-empty{color:var(--muted);font-size:1rem;padding:40px 0}
+.reveal-msg{min-height:1.6em;font-weight:700;margin-top:6px}
+.reveal-msg.ok{color:#2E9C6A}.reveal-msg.bad{color:#D64545}.reveal-msg.info{color:var(--accent)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{padding:11px 20px;border-radius:12px;font-weight:700;font-size:1rem;background:var(--ink);color:#fff;box-shadow:0 3px 0 #2f2015;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:#F1E1D2;color:var(--ink);box-shadow:0 3px 0 #d9c3ab}
+.btn.warm{background:var(--accent);box-shadow:0 3px 0 var(--accent-d)}
+.btn:disabled{opacity:.4}
+
+.answers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.ans{padding:8px 2px;border-radius:12px;background:#F8F1E8;display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid transparent;min-width:0}
+.ans svg{width:40px;height:40px;max-width:100%}
+.ans span{font-size:.68rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ans.correct{border-color:#2E9C6A;background:#E7F6EE}
+.ans.wrong{border-color:#D64545;background:#FBEAEA}
+
+.stats{display:flex;justify-content:space-around;background:var(--card);border-radius:14px;padding:10px;margin-bottom:12px}
+.stats div{text-align:center}.stats b{font-size:1.25rem;display:block}.stats small{color:var(--muted);font-size:.72rem}
+
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.player{background:var(--card);border-radius:14px;padding:10px;text-align:center;box-shadow:0 2px 6px #4a332414}
+.player b{font-size:1.4rem;display:block}
+.player .pname{font-size:.85rem;font-weight:700;margin-top:2px}
+.player .grabbtn{margin-top:6px;width:100%;padding:8px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:.82rem}
+.player .grabbtn:disabled{background:#e2d3c2;color:var(--muted)}
+.player .fix{margin-top:4px;width:100%;padding:5px;border-radius:8px;background:#F1E1D2;font-size:.72rem;color:var(--muted);font-weight:700}
+
+.setup{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.setup .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.setup .row:last-child{margin-bottom:0}
+.setup label{font-weight:700;font-size:.9rem}
+.seg{display:inline-flex;background:#F1E1D2;border-radius:10px;padding:3px}
+.seg button{padding:6px 12px;border-radius:8px;font-weight:700;font-size:.85rem}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px #0002}
+.namegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;width:100%}
+.namegrid input{padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:.85rem;width:100%}
+
+dialog{border:0;border-radius:18px;padding:0;max-width:420px;width:calc(100% - 24px);background:var(--paper)}
+dialog::backdrop{background:#3d271e88}
+.bigstage{max-width:none;width:min(97vw,1080px);max-height:94vh;overflow-y:auto;background:var(--paper);border-radius:24px}
+.bigstage::backdrop{background:#2b1d14cc}
+.bigstage .bs-inner{padding:clamp(16px,3.5vw,36px);text-align:center}
+.bigstage .bs-kicker{font-size:clamp(.9rem,1.6vw,1.2rem);font-weight:700;color:var(--muted);margin-bottom:4px}
+.bigstage .bs-clues{display:flex;justify-content:center;align-items:center;gap:clamp(20px,7vw,90px);margin:clamp(6px,2vh,18px) 0}
+.bigstage .bs-clue{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px)}
+.bigstage .bs-clue svg{width:min(clamp(140px,30vw,320px),38vh);height:min(clamp(140px,30vw,320px),38vh);filter:drop-shadow(0 6px 10px #0003)}
+.bigstage .bs-clue span{font-size:clamp(1.05rem,2.8vw,1.7rem);font-weight:800}
+.bigstage .bs-answers{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,1.5vw,16px);margin-top:8px}
+.bigstage .bs-ans{padding:clamp(8px,1.6vw,16px) 4px;border-radius:16px;background:#F8F1E8;display:flex;flex-direction:column;align-items:center;gap:6px;border:4px solid transparent;min-width:0}
+.bigstage .bs-ans svg{width:clamp(52px,10vw,120px);height:clamp(52px,10vw,120px)}
+.bigstage .bs-ans span{font-size:clamp(.72rem,1.9vw,1.15rem);font-weight:700}
+.bigstage .bs-ans.correct{border-color:#2E9C6A;background:#E7F6EE}
+.bigstage .bs-ans.wrong{border-color:#D64545;background:#FBEAEA}
+.bigstage .bs-msg{min-height:1.6em;font-weight:800;font-size:clamp(1rem,2.4vw,1.4rem);margin:6px 0}
+.bigstage .bs-msg.ok{color:#2E9C6A}.bigstage .bs-msg.bad{color:#D64545}.bigstage .bs-msg.info{color:var(--accent)}
+.bigstage .bs-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.dlg{padding:20px;text-align:center}
+.dlg h2{margin:0 0 10px}
+.dlg .rank{list-style:none;padding:0;margin:12px 0;text-align:left}
+.dlg .rank li{display:flex;justify-content:space-between;padding:8px 10px;background:#F8F1E8;border-radius:10px;margin-bottom:6px;font-weight:700}
+.dlg .rank li.win{background:#FFF0DA;color:var(--accent-d)}
+
+footer{margin-top:18px;text-align:center;font-size:.82rem;color:var(--muted)}
+footer a{color:var(--accent);font-weight:700}
+@media(max-width:480px){.answers{gap:4px}.ans svg{width:30px;height:30px}.clue svg{width:64px;height:64px}.clue-card{gap:10px;min-height:110px}}
+@media(max-width:360px){.ans svg{width:24px;height:24px}.ans span{font-size:.6rem}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1><span>反應力搶物遊戲</span>森林快手</h1>
+      <p>形色急轉彎｜翻開線索卡，眼明手快抓對正確的森林朋友</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-mode="solo">單人練習</button>
+        <button role="tab" aria-selected="false" data-mode="group">多人搶答</button>
+      </div>
+      <button class="icon-btn" id="btnLegend">🔎 對照表</button>
+    </div>
+  </header>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="setup" id="groupSetup" style="display:none">
+    <div class="row">
+      <label>玩家人數</label>
+      <div class="seg" data-set="pcount">
+        <button type="button" data-v="2">2</button><button type="button" data-v="3">3</button>
+        <button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:-6px"><small style="color:var(--muted);font-size:.78rem">💡 建議每桌 3〜5 人最好玩，5 個物品搶起來剛好；6 人以上容易擠成一團，建議拆成兩桌分開進行。</small></div>
+    <div class="row"><label>玩家名稱</label></div>
+    <div class="row"><div class="namegrid" id="nameGrid"></div></div>
+    <div class="row">
+      <label>牌庫張數</label>
+      <div class="seg" data-set="deck">
+        <button type="button" data-v="20">20</button><button type="button" data-v="40" aria-pressed="true">40</button><button type="button" data-v="60">60</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" id="soloStats">
+    <div><b id="stOk">0</b><small>答對</small></div>
+    <div><b id="stStreak">0</b><small>連續答對</small></div>
+    <div><b id="stBest">0</b><small>最佳連續</small></div>
+  </div>
+
+  <div class="players" id="players" style="display:none"></div>
+
+  <div class="card-area">
+    <div class="clue-card" id="clueCard"><div class="clue-empty">按「翻牌」開始</div></div>
+    <div class="reveal-msg" id="msg"></div>
+    <div class="answers" id="answers" style="display:none"></div>
+    <div class="actions">
+      <button class="btn" id="btnFlip">翻牌</button>
+      <button class="btn ghost" id="btnReveal" style="display:none">公布答案</button>
+      <button class="btn ghost" id="btnReset">重新開始</button>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:8px" id="deckInfo"></div>
+  </div>
+
+  <footer>
+    不想用 3C？<a href="forest-quick-hands-print.pdf" download>下載紙本版（森林朋友對照卡＋60 張線索牌卡＋玩法說明）</a>，列印後就能跟家人朋友一起玩。
+  </footer>
+</div>
+
+<dialog id="dlgEnd">
+  <div class="dlg">
+    <h2 id="endTitle">遊戲結束</h2>
+    <ol class="rank" id="endRank"></ol>
+    <button class="btn" id="btnAgain">再玩一次</button>
+  </div>
+</dialog>
+
+<dialog id="bigStage" class="bigstage">
+  <div class="bs-inner">
+    <div class="bs-kicker" id="bsKicker">線索卡</div>
+    <div class="bs-clues" id="bsClues"></div>
+    <div class="bs-msg" id="bsMsg"></div>
+    <div class="bs-answers" id="bsAnswers" style="display:none"></div>
+    <div class="bs-actions">
+      <button class="btn ghost" id="bsRevealBtn" style="display:none">公布答案</button>
+      <button class="btn" id="bsCloseBtn">關閉大畫面</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+
+const OBJS = [
+  {id:'squirrel', name:'松鼠',   color:'var(--squirrel)', hex:'#E8792E', cn:'橘色'},
+  {id:'owl',      name:'貓頭鷹', color:'var(--owl)',      hex:'#7C4FA0', cn:'紫色'},
+  {id:'snail',    name:'蝸牛',   color:'var(--snail)',    hex:'#D9A82A', cn:'黃色'},
+  {id:'ladybug',  name:'瓢蟲',   color:'var(--ladybug)',  hex:'#D85D91', cn:'粉紅色'},
+  {id:'mushroom', name:'蘑菇',   color:'var(--mushroom)', hex:'#2E9C86', cn:'青色'},
+];
+
+const ICONS = {
+  squirrel: '<path d="M56 78 Q90 80 90 42 Q90 12 60 12 Q84 22 82 46 Q80 66 56 78 Z" fill="currentColor"/><ellipse cx="38" cy="66" rx="19" ry="22" fill="currentColor"/><circle cx="33" cy="38" r="15" fill="currentColor"/><circle cx="23" cy="27" r="6" fill="currentColor"/><circle cx="41" cy="25" r="6" fill="currentColor"/><circle cx="29" cy="38" r="3.2" fill="#fff" opacity=".85"/>',
+  owl: '<ellipse cx="50" cy="58" rx="32" ry="30" fill="currentColor"/><path d="M26 30 L34 42 L20 42 Z" fill="currentColor"/><path d="M74 30 L80 42 L66 42 Z" fill="currentColor"/><circle cx="38" cy="50" r="13" fill="#fff"/><circle cx="62" cy="50" r="13" fill="#fff"/><circle cx="38" cy="50" r="6" fill="#2b1d14"/><circle cx="62" cy="50" r="6" fill="#2b1d14"/><path d="M50 58 L44 68 L56 68 Z" fill="#E8A33D"/>',
+  snail: '<ellipse cx="42" cy="80" rx="30" ry="7" fill="currentColor" opacity=".18"/><path d="M14 76 C10 62 20 52 34 52 C46 52 52 60 52 68 C52 76 45 80 36 80 C22 80 14 78 14 76 Z" fill="currentColor"/><circle cx="60" cy="40" r="24" fill="currentColor"/><path d="M60 40 m-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/><circle cx="60" cy="40" r="6" fill="#fff" opacity=".55"/><line x1="16" y1="58" x2="8" y2="46" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="44" r="3.5" fill="currentColor"/><line x1="26" y1="54" x2="20" y2="40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="19" cy="38" r="3.5" fill="currentColor"/>',
+  ladybug: '<ellipse cx="50" cy="60" rx="30" ry="26" fill="currentColor"/><path d="M22 50 A28 22 0 0 1 78 50 Z" fill="#3a2a1e"/><circle cx="50" cy="34" r="12" fill="#3a2a1e"/><line x1="50" y1="38" x2="50" y2="84" stroke="#3a2a1e" stroke-width="3"/><circle cx="38" cy="55" r="5" fill="#3a2a1e"/><circle cx="62" cy="55" r="5" fill="#3a2a1e"/><circle cx="40" cy="72" r="4" fill="#3a2a1e"/><circle cx="60" cy="72" r="4" fill="#3a2a1e"/><line x1="40" y1="26" x2="34" y2="16" stroke="#3a2a1e" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="26" x2="66" y2="16" stroke="#3a2a1e" stroke-width="4" stroke-linecap="round"/>',
+  mushroom: '<rect x="38" y="46" width="24" height="36" rx="10" fill="#FBEDE1" stroke="#4A3324" stroke-width="3" opacity="1"/><path d="M18 48 A32 28 0 0 1 82 48 Z" fill="currentColor"/><circle cx="30" cy="34" r="5" fill="#fff" opacity=".6"/><circle cx="55" cy="24" r="4" fill="#fff" opacity=".6"/><circle cx="68" cy="38" r="4.5" fill="#fff" opacity=".6"/>',
+};
+
+function iconSvg(objId, colorVar){
+  return `<svg viewBox="0 0 100 100" style="color:${colorVar}">${ICONS[objId]}</svg>`;
+}
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ---------- 卡片產生：核心邏輯（見說明） ----------
+function genCard(){
+  const idx = [0,1,2,3,4];
+  const isMatch = Math.random() < 0.5;
+  if(isMatch){
+    const s = shuffle(idx);
+    const A = s[0], B = s[1];
+    let wrongColor;
+    do{ wrongColor = idx[Math.floor(Math.random()*5)]; } while(wrongColor === B);
+    let pairs = [ {obj:A, color:A}, {obj:B, color:wrongColor} ];
+    pairs = shuffle(pairs);
+    return {pairs, answer:A, type:'match'};
+  }else{
+    const s = shuffle(idx);
+    const P = s[0], Q = s[1];
+    const rest = shuffle(s.slice(2));
+    const R = rest[0], Sx = rest[1], T = rest[2];
+    let pairs = [ {obj:P, color:R}, {obj:Q, color:Sx} ];
+    pairs = shuffle(pairs);
+    return {pairs, answer:T, type:'elim'};
+  }
+}
+
+// ---------- 對照表 ----------
+function renderLegend(){
+  $('legend').innerHTML = OBJS.map(o => `<div class="item"><span class="swatch" style="background:${o.hex}"></span>${o.name}・${o.cn}</div>`).join('');
+}
+$('btnLegend').addEventListener('click', () => $('legend').classList.toggle('show'));
+
+// ---------- 狀態 ----------
+let mode = 'solo';
+let current = null;
+let deckTotal = 40, deckLeft = 40;
+let solo = {ok:0, streak:0, best:0};
+let players = [];
+let locked = true;
+
+function renderClue(card){
+  const el = $('clueCard');
+  el.innerHTML = card.pairs.map(p => {
+    const o = OBJS[p.obj]; const c = OBJS[p.color];
+    return `<div class="clue">${iconSvg(o.id, c.hex)}<span class="cname">${o.name}・${c.cn}</span></div>`;
+  }).join('');
+  const bs = $('bsClues');
+  bs.innerHTML = card.pairs.map(p => {
+    const o = OBJS[p.obj]; const c = OBJS[p.color];
+    return `<div class="bs-clue">${iconSvg(o.id, c.hex)}<span>${o.name}・${c.cn}</span></div>`;
+  }).join('');
+}
+
+function setMsg(t, cls){
+  const m=$('msg'); m.textContent=t; m.className='reveal-msg '+(cls||'');
+  const bm=$('bsMsg'); bm.textContent=t; bm.className='bs-msg '+(cls||'');
+}
+
+function flip(){
+  if(deckLeft<=0){ endGame(); return; }
+  current = genCard();
+  deckLeft--;
+  renderClue(current);
+  locked = false;
+  updateDeckInfo();
+  const bsDlg = $('bigStage');
+  if(mode==='solo'){
+    setMsg('請點選正確的森林朋友', '');
+    $('answers').style.display='none';
+    $('bsKicker').textContent = '單人練習';
+    renderBigAnswers();
+    $('bsRevealBtn').style.display='none';
+  }else{
+    setMsg('請大家搶抓正確的森林朋友', 'info');
+    $('answers').style.display='none';
+    $('btnReveal').style.display='none';
+    $('bsKicker').textContent = '多人搶答・請大家準備搶抓';
+    $('bsAnswers').style.display='none';
+    $('bsRevealBtn').style.display='inline-block';
+    players.forEach(p => p.el.querySelector('.grabbtn').disabled = true);
+  }
+  if(!bsDlg.open) bsDlg.showModal();
+}
+
+function updateDeckInfo(){
+  if(mode==='solo'){ $('deckInfo').textContent=''; return; }
+  $('deckInfo').textContent = `牌庫剩 ${deckLeft} / ${deckTotal} 張`;
+}
+
+// ---------- 單人練習（作答在大畫面進行） ----------
+function renderBigAnswers(){
+  const wrap = $('bsAnswers');
+  wrap.style.display='grid';
+  wrap.innerHTML = OBJS.map((o,i) => `<button class="bs-ans" data-i="${i}">${iconSvg(o.id, o.hex)}<span>${o.name}</span></button>`).join('');
+  wrap.querySelectorAll('.bs-ans').forEach(b => b.addEventListener('click', () => onSoloAnswer(+b.dataset.i, b)));
+}
+function onSoloAnswer(i, btn){
+  if(locked) return; locked = true;
+  const correct = i === current.answer;
+  $('bsAnswers').querySelectorAll('.bs-ans').forEach((b,idx) => {
+    if(idx===current.answer) b.classList.add('correct');
+    else if(b===btn && !correct) b.classList.add('wrong');
+  });
+  if(correct){
+    solo.ok++; solo.streak++; solo.best = Math.max(solo.best, solo.streak);
+    setMsg(current.type==='match' ? '答對了！這張是「直接對應」' : '答對了！這張是「全面排除」', 'ok');
+  }else{
+    solo.streak = 0;
+    const rule = current.type==='match' ? '這張卡片有一組完全對應，要抓對應的那個' : '這張卡片兩組都對不上，要抓「完全沒被提到」的那個';
+    setMsg(`不對喔，${rule}`, 'bad');
+  }
+  updateStats();
+  setTimeout(flip, 1300);
+}
+function updateStats(){ $('stOk').textContent=solo.ok; $('stStreak').textContent=solo.streak; $('stBest').textContent=solo.best; }
+
+// ---------- 多人搶答 ----------
+function buildPlayers(n, names){
+  const wrap = $('players'); wrap.innerHTML=''; players=[];
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div'); el.className='player';
+    el.innerHTML = `<b>0</b><div class="pname">${names[i]||('玩家'+(i+1))}</div>
+      <button class="grabbtn" disabled>✓ 搶到了</button>
+      <button class="fix">✕ 搶錯，退回一張</button>`;
+    wrap.appendChild(el);
+    const p = {name:names[i]||('玩家'+(i+1)), score:0, el};
+    el.querySelector('.grabbtn').addEventListener('click', () => onGroupCorrect(p));
+    el.querySelector('.fix').addEventListener('click', () => onGroupWrong(p));
+    players.push(p);
+  }
+  wrap.style.display='grid';
+}
+function onGroupCorrect(p){
+  if(locked) return; locked = true;
+  p.score++; p.el.querySelector('b').textContent = p.score;
+  setMsg(`${p.name} 搶對了！請把物品放回原位，準備翻下一張`, 'ok');
+  players.forEach(pl => pl.el.querySelector('.grabbtn').disabled = true);
+  if(deckLeft<=0) setTimeout(endGame, 500);
+}
+function onGroupWrong(p){
+  if(p.score<=0) return;
+  p.score--; p.el.querySelector('b').textContent = p.score;
+  deckLeft = Math.min(deckTotal, deckLeft+1);
+  updateDeckInfo();
+  setMsg(`${p.name} 搶錯了，退回一張到牌庫`, 'bad');
+}
+function revealAnswer(){
+  const o = OBJS[current.answer];
+  setMsg(`正確答案：${o.name}（${o.cn}）－ ${current.type==='match'?'直接對應':'全面排除'}`, 'info');
+  players.forEach(p => p.el.querySelector('.grabbtn').disabled = false);
+  $('bsRevealBtn').style.display='none';
+}
+$('btnReveal').addEventListener('click', revealAnswer);
+$('bsRevealBtn').addEventListener('click', revealAnswer);
+$('bsCloseBtn').addEventListener('click', () => $('bigStage').close());
+
+// ---------- 結束 ----------
+function endGame(){
+  locked = true;
+  const dlg = $('dlgEnd');
+  if(mode==='solo'){
+    $('endTitle').textContent = '練習完成';
+    $('endRank').innerHTML = `<li>答對 ${solo.ok} 題・最佳連續 ${solo.best} 題</li>`;
+  }else{
+    const ranked = [...players].sort((a,b)=>b.score-a.score);
+    $('endTitle').textContent = '遊戲結束';
+    $('endRank').innerHTML = ranked.map((p,i) => `<li class="${i===0?'win':''}">${i===0?'🏆 ':''}${p.name}<span>${p.score} 張</span></li>`).join('');
+  }
+  dlg.showModal();
+}
+$('btnAgain').addEventListener('click', () => { $('dlgEnd').close(); reset(); });
+
+// ---------- 設定 ----------
+document.querySelectorAll('[data-set] button').forEach(b => b.addEventListener('click', () => {
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+  if(b.parentElement.dataset.set==='pcount') renderNameGrid(+b.dataset.v);
+}));
+function renderNameGrid(n){
+  const g = $('nameGrid'); g.innerHTML='';
+  for(let i=0;i<n;i++){ const inp = document.createElement('input'); inp.placeholder=`玩家${i+1}`; inp.maxLength=6; g.appendChild(inp); }
+}
+renderNameGrid(4);
+
+document.querySelectorAll('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs [role=tab]').forEach(x => x.setAttribute('aria-selected', x===b));
+  mode = b.dataset.mode; reset();
+}));
+
+function reset(){
+  locked = true; current = null;
+  if($('bigStage').open) $('bigStage').close();
+  $('clueCard').innerHTML = '<div class="clue-empty">按「翻牌」開始</div>';
+  $('answers').style.display='none';
+  $('btnReveal').style.display='none';
+  setMsg('', '');
+  if(mode==='solo'){
+    solo = {ok:0, streak:0, best:0}; updateStats();
+    $('soloStats').style.display='flex';
+    $('players').style.display='none';
+    $('groupSetup').style.display='none';
+    deckTotal = 9999; deckLeft = 9999; // 單人練習不限張數
+    $('deckInfo').textContent = '';
+  }else{
+    $('soloStats').style.display='none';
+    $('groupSetup').style.display='block';
+    const n = +document.querySelector('[data-set=pcount] [aria-pressed=true]').dataset.v;
+    const names = [...document.querySelectorAll('#nameGrid input')].map(i=>i.value.trim());
+    deckTotal = +document.querySelector('[data-set=deck] [aria-pressed=true]').dataset.v;
+    deckLeft = deckTotal;
+    buildPlayers(n, names);
+    updateDeckInfo();
+  }
+}
+$('btnFlip').addEventListener('click', flip);
+$('btnReset').addEventListener('click', reset);
+
+renderLegend();
+reset();
+})();
+</script>
+</body>
+</html>
